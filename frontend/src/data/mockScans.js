@@ -1,0 +1,63 @@
+export const mockScans = [
+  {
+    id: "scan-101",
+    repo: "0piyush4321-stack/pr-sentinel-demo",
+    pr_number: 4,
+    pr_title: "feat: add user search endpoint",
+    author: "dev-user",
+    timestamp: "2026-12-18 18:45",
+    security_score: 62,
+    status: "blocked",
+    mttr_mins: 18,
+    findings: [
+      {
+        id: "f-1",
+        file: "app/db.py",
+        line: 27,
+        type: "SQL Injection",
+        severity: "CRITICAL",
+        scanner: "AST Analyzer",
+        exploit_walkthrough:
+          "Unsanitized user input is interpolated directly into a raw SQL query. An attacker can send `' OR '1'='1` to bypass filters and dump the entire users table.",
+        original_code: `cursor.execute(f"SELECT * FROM users WHERE name = '{user_input}'")`,
+        suggested_patch: `cursor.execute("SELECT * FROM users WHERE name = %s", (user_input,))`,
+      },
+      {
+        id: "f-2",
+        file: "config/settings.py",
+        line: 12,
+        type: "Hardcoded AWS Key",
+        severity: "HIGH",
+        scanner: "Entropy / Regex",
+        exploit_walkthrough:
+          "A high-entropy AWS access key pattern was committed directly in source code. Anyone with repository read access can authenticate against your AWS account.",
+        original_code: `AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"`,
+        suggested_patch: `import os\nAWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]`,
+      },
+      {
+        id: "f-3",
+        file: "requirements.txt",
+        line: 4,
+        type: "Outdated Dependency (CVE)",
+        severity: "MEDIUM",
+        scanner: "OSV.dev Auditor",
+        exploit_walkthrough:
+          "requests==2.19.0 has known vulnerabilities that can leak credentials on cross-origin redirects.",
+        original_code: `requests==2.19.0`,
+        suggested_patch: `requests>=2.32.3`,
+      },
+    ],
+  },
+  {
+    id: "scan-102",
+    repo: "0piyush4321-stack/pr-sentinel-demo",
+    pr_number: 5,
+    pr_title: "fix: switch to parameterized queries",
+    author: "0piyush4321-stack",
+    timestamp: "2026-12-18 19:10",
+    security_score: 96,
+    status: "passed",
+    mttr_mins: 9,
+    findings: [],
+  },
+];
