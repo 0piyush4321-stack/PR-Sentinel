@@ -10,6 +10,9 @@ export async function fetchScans() {
 
     const res = await fetch(`${API_BASE}/api/scans`, {
       signal: controller.signal,
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+      },
     });
     clearTimeout(timeoutId);
 
