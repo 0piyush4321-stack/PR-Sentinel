@@ -51,14 +51,15 @@ export default function App() {
 
   const filteredScans = useMemo(() => {
     return scans.filter((scan) => {
+      const scanStatus = (scan.status || "").toUpperCase();
       const matchesStatus =
-        statusFilter === "ALL" || scan.status.toUpperCase() === statusFilter;
+        statusFilter === "ALL" || scanStatus === statusFilter;
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
-        scan.pr_title.toLowerCase().includes(q) ||
-        scan.repo.toLowerCase().includes(q) ||
-        String(scan.pr_number).includes(q);
+        (scan.pr_title || "").toLowerCase().includes(q) ||
+        (scan.repo || "").toLowerCase().includes(q) ||
+        String(scan.pr_number ?? "").includes(q);
       return matchesStatus && matchesSearch;
     });
   }, [scans, statusFilter, searchQuery]);
