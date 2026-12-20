@@ -22,7 +22,7 @@ export async function fetchScans() {
     if (Array.isArray(scans) && scans.length > 0) {
       const normalized = scans.map((s) => ({
         ...s,
-        score: s.score ?? 100,
+        security_score: s.security_score ?? s.score ?? 100,
         timestamp:
           s.timestamp ||
           (s.created_at
