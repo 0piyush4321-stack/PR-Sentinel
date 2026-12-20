@@ -51,7 +51,7 @@ export default function App() {
 
   const filteredScans = useMemo(() => {
     return scans.filter((scan) => {
-      const scanStatus = (scan.status || "").toUpperCase();
+      const scanStatus = scan.status === "blocked" ? "BLOCKED" : "PASSED";
       const matchesStatus =
         statusFilter === "ALL" || scanStatus === statusFilter;
       const q = searchQuery.trim().toLowerCase();
