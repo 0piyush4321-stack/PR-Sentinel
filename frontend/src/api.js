@@ -20,7 +20,22 @@ export async function fetchScans() {
     const scans = Array.isArray(data) ? data : data?.scans;
 
     if (Array.isArray(scans) && scans.length > 0) {
-      return { scans, isLive: true };
+      const normalized = scans.map((s) => ({
+        ...s,
+        score: s.score ?? 100,
+        timestamp:
+          s.timestamp ||
+          (s.created_at
+            ? new Date(s.created_at).toLocaleString("en-IN", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "—"),
+      }));
+      return { scans: normalized, isLive: true };
     }
     return { scans: mockScans, isLive: false };
   } catch {
