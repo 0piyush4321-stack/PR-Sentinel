@@ -163,15 +163,14 @@ async def github_webhook(
     status = "BLOCKED" if score < 70 else "PASSED"
 
     # 5. Save scan to DB
-    scan_record = {
-        "repo": repo,
-        "pr_number": pr_number,
-        "pr_title": pr_title,
-        "score": score,
-        "status": status,
-        "findings": findings,
-    }
-    save_scan(scan_record)
+    save_scan(
+        repo=repo,
+        pr_number=pr_number,
+        pr_title=pr_title,
+        findings=findings,
+        status=status.lower(),
+        security_score=score,
+    )
 
     # 6. Post PR comment back to GitHub
     comment = (
