@@ -32,7 +32,7 @@ SEVERITY_PENALTY = {
 
 
 def run_all_scanners(diff_text: str) -> list[dict]:
-    """Parse added lines from a unified git diff and run Member 2's scanners."""
+    """Parse added lines from a unified git diff and run scanners."""
     findings: list[dict] = []
     current_file: str | None = None
     added_lines: list[str] = []
@@ -75,7 +75,6 @@ async def enrich_with_ai_and_normalize(raw_findings: list[dict]) -> list[dict]:
             or f.get("snippet")
             or ""
         )
-        # Ensure Member 3's prompt gets `snippet`
         ai_input = {**f, "snippet": code_snippet}
         ai_result = await explain_and_patch(ai_input)
 
@@ -151,4 +150,42 @@ async def github_webhook(
     pr_title = payload["pull_request"]["title"]
 
     # 1. Fetch diff from GitHub
-    diff_text = await fetch_pr_diff
+    diff_text = await fetch_pr_diff(repo, pr_number)
+
+    # 2. Run scanners on added lines
+    raw_findings = run_all_scanners(diff_text)
+
+    # 3. Enrich with Gemini AI walkthrough & patch
+    findings = await enrich_with_ai_and_normalize(raw_findings)
+
+    # 4. Calculate security score & status
+    score = calculate_security_score(findings)
+    status = "BLOCKED" if score < 70 else "PASSED"
+
+    # 5. Save scan to DB
+    scan_record = {
+        "repo": repo,
+        "pr_number": pr_number,
+        "pr_title": pr_title,
+        "score": score,
+        "status": status,
+        "findings": findings,
+    }
+    save_scan(scan_record)
+
+    # 6. Post PR comment back to GitHub
+    comment = (
+        f"## 🛡️ PR-Sentinel Security Scan\n\n"
+        f"**Score:** {score}/100 | **Status:** {status}\n"
+        f"**Findings:** {len(findings)}"
+    )
+    await post_pr_comment(repo, pr_number, comment)
+
+    return {
+        "ok": True,
+        "repo": repo,
+        "pr_number": pr_number,
+        "score": score,
+        "status": status,
+        "findings_count": len(findings),
+    }
