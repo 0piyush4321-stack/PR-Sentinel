@@ -1,14 +1,19 @@
 import os
 import httpx
+from dotenv import load_dotenv
 
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+load_dotenv()
 
 def _headers():
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is not set in backend/.env")
     return {
-        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     }
+
 
 async def fetch_pr_diff(repo: str, pr_number: int) -> str:
     url = f"https://api.github.com/repos/{repo}/pulls/{pr_number}"
