@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.scanners.ast_scanner import scan_python_ast
 from app.scanners.cve_scanner import scan_dependencies_osv
-from app.ai.patcher import explain_and_patch  # <-- Match filename inside app/ai/ if different
+from app.ai.explainer import explain_and_patch
 from db import init_db, save_scan, get_all_scans
 from github_client import fetch_pr_diff, post_pr_comment
 
@@ -151,51 +151,4 @@ async def github_webhook(
     pr_title = payload["pull_request"]["title"]
 
     # 1. Fetch diff from GitHub
-    diff_text = await fetch_pr_diff(repo, pr_number)
-
-    # 2. Run Member 2's scanners on the real diff
-    raw_findings = run_all_scanners(diff_text)
-
-    # 3. Run Member 3's AI module + normalize to the dashboard JSON schema
-    findings = await enrich_with_ai_and_normalize(raw_findings)
-
-    # 4. Calculate status and score
-    status = "blocked" if len(findings) > 0 else "passed"
-    security_score = calculate_security_score(findings)
-
-    # 5. Save everything to DB
-    save_scan(
-        repo=repo,
-        pr_number=pr_number,
-        pr_title=pr_title,
-        findings=findings,
-        status=status,
-        security_score=security_score,
-    )
-
-    # 6. Post detailed comment back on the PR
-    if findings:
-        f0 = findings[0]
-        comment = (
-            f"### 🛡️ PR-Sentinel Scan Complete — **{status.upper()}**\n"
-            f"Found **{len(findings)}** issue(s) in PR #{pr_number} "
-            f"(Score: **{security_score}/100**).\n\n"
-            f"**{f0['type']}** (`{f0['severity']}`) in `{f0['file']}:{f0['line']}`\n\n"
-            f"**Exploit Walkthrough:**\n{f0['exploit_walkthrough']}\n\n"
-            f"**Suggested Patch:**\n```python\n{f0['suggested_patch']}\n```"
-        )
-    else:
-        comment = (
-            f"### 🛡️ PR-Sentinel Scan Complete — **PASSED**\n"
-            f"No vulnerabilities found in PR #{pr_number}. Security score: **100/100**."
-        )
-
-    await post_pr_comment(repo, pr_number, comment)
-
-    return {
-        "status": status,
-        "security_score": security_score,
-        "repo": repo,
-        "pr_number": pr_number,
-        "findings_count": len(findings),
-    }
+    diff_text = await fetch_pr_diff
